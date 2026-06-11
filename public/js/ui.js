@@ -820,6 +820,12 @@ function checkGameOver() {
   }
 }
 
+// Escapa HTML em nomes (controlados pelo usuário) antes de interpolar em innerHTML
+function escapeHTML(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c =>
+    ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+
 function buildScoreboard(winnerIds) {
   const tbody = document.getElementById('scoreboardBody');
   if (!tbody) return;
@@ -854,7 +860,7 @@ function buildScoreboard(winnerIds) {
       : '';
 
     // Troféu antes do nome do vencedor em FFA/1v1
-    const displayName = (!isActualTeamMode && isWin ? '🏆 ' : '') + p.name;
+    const displayName = (!isActualTeamMode && isWin ? '🏆 ' : '') + escapeHTML(p.name);
 
     tr.innerHTML = `
       <td class="${rankClass}">${medal}</td>

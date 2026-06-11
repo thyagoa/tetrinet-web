@@ -296,6 +296,12 @@
       }).catch(() => {});
     });
 
+    // Escapa HTML em valores controlados pelo usuário (nomes) antes de interpolar em innerHTML
+    function escapeHTML(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c =>
+        ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+    }
+
     // ===== RENDER SLOTS =====
     function buildSlotCard(idx, color) {
       const occupant = slots[idx];
@@ -326,7 +332,7 @@
 
         slot.innerHTML = `
           <span class="slot-icon">${icon}</span>
-          <span class="slot-name">${occupant.playerName}</span>
+          <span class="slot-name">${escapeHTML(occupant.playerName)}</span>
           ${isMe ? `<span class="slot-you">VOCÊ</span>` : ''}
         `;
 
@@ -563,7 +569,7 @@
         const header = document.createElement('div');
         header.className = 'chat-msg-header';
         header.innerHTML = `<span class="chat-name" ${entry.isBot?'style="color:var(--text2)"':''}>
-          ${entry.isBot ? makeBotIconSVG(currentRoom?.players.find(p=>p.name===entry.playerName)?.difficulty||2, 14)+' ' : ''}${entry.playerName}</span>
+          ${entry.isBot ? makeBotIconSVG(currentRoom?.players.find(p=>p.name===entry.playerName)?.difficulty||2, 14)+' ' : ''}${escapeHTML(entry.playerName)}</span>
           <span class="chat-time">${entry.time}</span>`;
         wrap.appendChild(header);
       }

@@ -34,6 +34,16 @@ setInterval(() => {
 
 const BOT_NAMES_POOL = ['ALPHA','BETA','GAMMA','DELTA','EPSILON','ZETA'];
 
+// Nomes vêm do cliente e são interpolados em innerHTML nos outros clientes — sanitizar na fonte
+function sanitizeName(name, max = 16) {
+  return String(name || '').replace(/[<>&"'`]/g, '').trim().slice(0, max);
+}
+
+// Sanitiza os nomes embutidos num array de slots vindo do cliente
+function sanitizeSlots(slots) {
+  return (slots || []).map(s => s ? { ...s, playerName: sanitizeName(s.playerName) } : s);
+}
+
 function generateCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let code = '';
@@ -83,6 +93,7 @@ io.on('connection', socket => {
 
   // ----- CREATE ROOM -----
   socket.on('create_room', ({ playerName, mode, botDifficulty }) => {
+    playerName = sanitizeName(playerName) || 'JOGADOR';
     let code;
     do { code = generateCode(); } while (rooms[code]);
 
@@ -118,6 +129,7 @@ io.on('connection', socket => {
 
   // ----- JOIN ROOM -----
   socket.on('join_room', ({ code, playerName }) => {
+    playerName = sanitizeName(playerName) || 'JOGADOR';
     code = code.toUpperCase();
     const room = rooms[code];
 
@@ -223,6 +235,7 @@ io.on('connection', socket => {
 
   // ----- CHAT -----
   socket.on('chat_message', ({ message, playerName }) => {
+    playerName = sanitizeName(playerName) || 'JOGADOR';
     const code = socket.data.roomCode;
     if (!rooms[code]) return;
 
@@ -260,7 +273,7 @@ io.on('connection', socket => {
     room.started = true;
 
     // Enriquecer players com isSpectator (via cross-ref com slots)
-    const slotsArr = slots || [];
+    const slotsArr = sanitizeSlots(slots);
     const enrichedPlayers = room.players.map(p => ({
       ...p,
       isSpectator: !!(slotsArr.find(s => s?.playerId === p.id)?.isSpectator),
@@ -306,7 +319,12 @@ io.on('connection', socket => {
     if (!code) return;
     const room = rooms[code];
     if (room) {
-      const p = room.players.find(p => p.id === playerId);
+      // O cliente envia o ID do lobby, mas join_game já re-mapeou players para os
+      // socket.ids novos — se o ID antigo for do próprio remetente, resolve pelo socket atual
+      let p = room.players.find(p => p.id === playerId);
+      if (!p && playerId && playerId === socket.data.oldPlayerId) {
+        p = room.players.find(p => p.id === socket.id);
+      }
       if (p) p.alive = false;
     }
     io.to(code).emit('player_dead', { playerId });
@@ -334,6 +352,7 @@ io.on('connection', socket => {
 
   // ----- BOMBER JOIN (Tag Team) -----
   socket.on('bomber_join', ({ token, bomberName }) => {
+    bomberName = sanitizeName(bomberName, 12) || 'BOMBARDEIRO';
     const entry = bomberTokens[token];
     if (!entry) { socket.emit('error_msg', { message: 'Link inválido ou expirado.' }); return; }
     if (entry.expires < Date.now()) {
@@ -373,11 +392,16 @@ io.on('connection', socket => {
   });
 
   // ----- INVENTORY UPDATE (Tag Team) -----
-  socket.on('inventory_update_tt', ({ moverId, inventory }) => {
-    const bomberSocketId = bomberLinks[moverId];
+  socket.on('inventory_update_tt', ({ inventory }) => {
+    // Resolve o bombardeiro pelo PRÓPRIO socket remetente — não confia em moverId
+    // do payload (evita que outro cliente corrompa o inventário de um bombardeiro alheio)
+    if (socket.data.isBomber) return;
+    const bomberSocketId = bomberLinks[socket.id] || bomberLinks[socket.data.oldPlayerId];
     if (!bomberSocketId) return;
     const bomberSock = io.sockets.sockets.get(bomberSocketId);
-    if (bomberSock) bomberSock.emit('inventory_update', { inventory });
+    if (bomberSock && bomberSock.data.roomCode === socket.data.roomCode) {
+      bomberSock.emit('inventory_update', { inventory });
+    }
   });
 
   socket.on('narrator_comment', ({ text }) => {
@@ -396,13 +420,14 @@ io.on('connection', socket => {
     const code = socket.data.roomCode;
     const room = rooms[code];
     if (!room) return;
-    room.slots = slots || [];
+    room.slots = sanitizeSlots(slots);
     // Notify others (not self — they already updated locally)
     socket.to(code).emit('room_updated', { room: safeRoom(room) });
   });
 
   // ----- JOIN GAME (reconnect after lobby → game page navigation) -----
   socket.on('join_game', ({ roomCode, playerName, playerId: oldPlayerId }) => {
+    playerName = sanitizeName(playerName) || 'JOGADOR';
     const room = rooms[roomCode];
     if (!room) return;
 
@@ -420,12 +445,14 @@ io.on('connection', socket => {
     socket.join(roomCode);
     socket.data.roomCode = roomCode;
     socket.data.playerId = socket.id;
+    socket.data.oldPlayerId = oldPlayerId; // p/ resolver eventos enviados com o ID antigo
+    socket.data.inGame = true;
 
-    // Tag Team: se este jogador tinha bombardeiro vinculado, atualiza mappings e re-emite ack
+    // Tag Team: se este jogador tinha bombardeiro vinculado, migra o vínculo p/ o novo socket
     if (bomberLinks[oldPlayerId]) {
       const bomberSocketId = bomberLinks[oldPlayerId];
-      bomberLinks[socket.id] = bomberSocketId;   // nova chave (disconnect cleanup)
-      // chave antiga mantida para inventory_update_tt (usa MY_PLAYER_ID = old socket ID)
+      bomberLinks[socket.id] = bomberSocketId;
+      delete bomberLinks[oldPlayerId]; // sem chave órfã (inventory_update_tt resolve pelo socket)
       moverOfBomber[bomberSocketId] = socket.id;
       const bomberSock = io.sockets.sockets.get(bomberSocketId);
       if (bomberSock) {
@@ -441,6 +468,7 @@ io.on('connection', socket => {
 
   // ----- REJOIN ROOM (page navigation reconnect) -----
   socket.on('rejoin_room', ({ code, playerName, oldPlayerId }) => {
+    playerName = sanitizeName(playerName) || 'JOGADOR';
     code = (code || '').toUpperCase();
     const room = rooms[code];
     if (!room) {
@@ -469,17 +497,37 @@ io.on('connection', socket => {
       room.players.push(player);
     }
 
-    // Allow restarting the game after everyone returns to lobby
-    // Clear all slots and remove bots so everyone can choose fresh
+    // Allow restarting the game after everyone returns to lobby.
+    // Só reseta a sala quando NINGUÉM mais está na página de jogo —
+    // um único jogador voltando ao lobby não pode derrubar a partida dos demais.
+    socket.data.inGame = false;
     if (room.started) {
-      room.slots = [];
-      room.players = room.players.filter(p => !p.isBot);
+      const stillPlaying = [...(io.sockets.adapter.rooms.get(code) || [])].some(sid => {
+        const s = io.sockets.sockets.get(sid);
+        return s && s.id !== socket.id && s.data.inGame && !s.data.isBomber;
+      });
+      if (!stillPlaying) {
+        // Clear all slots and remove bots so everyone can choose fresh
+        room.slots = [];
+        room.players = room.players.filter(p => !p.isBot);
+        room.started = false;
+      }
     }
-    room.started = false;
 
     socket.join(code);
     socket.data.roomCode = code;
     socket.data.playerId = socket.id;
+    socket.data.oldPlayerId = oldPlayerId;
+
+    // Tag Team: migra vínculo do bombardeiro para o novo socket (sem chave órfã)
+    if (bomberLinks[oldPlayerId]) {
+      const bomberSocketId = bomberLinks[oldPlayerId];
+      bomberLinks[socket.id] = bomberSocketId;
+      delete bomberLinks[oldPlayerId];
+      moverOfBomber[bomberSocketId] = socket.id;
+      const bomberSock = io.sockets.sockets.get(bomberSocketId);
+      if (bomberSock) bomberSock.data.moverId = socket.id;
+    }
 
     socket.emit('room_joined', {
       code,
