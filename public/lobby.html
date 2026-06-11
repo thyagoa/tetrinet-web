@@ -110,10 +110,13 @@
   <script src="js/socket-client.js"></script>
   <script src="js/voice.js"></script>
   <script>
-    i18n.load().then(() => i18n.applyToDOM());
     // ===== STATE =====
     const lobbyData = JSON.parse(sessionStorage.getItem('bricknet_lobby') || '{}');
-    if (!lobbyData.code) { window.location.href = 'index.html'; }
+    if (!lobbyData.code) {
+      // Sem dados de lobby — volta ao menu e interrompe a inicialização do script
+      window.location.href = 'index.html';
+      throw new Error('lobby: sem dados de sessão, redirecionando');
+    }
 
     const { code, isHost, playerName, mode: initMode, botDifficulty: initDiff } = lobbyData;
 
@@ -529,7 +532,7 @@
     document.getElementById('addBotBtn').addEventListener('click', () => {
       const gameTotal = gameSlotCount(selectedMode);
       if (slots.slice(0, gameTotal).every(Boolean)) {
-        addSystemMsg('⚠ ' + i18n.t('lobby.noGameSlotsForBot', 'Slots de jogo cheios — sem espaço para bot.'));
+        addSystemMsg('⚠ ' + i18n.t('lobby.noGameSlotsForBot'));
         return;
       }
       server.addBot({ difficulty: selectedDiff });

@@ -5,12 +5,6 @@
 // Everything else stays the same.
 
 const BOT_NAMES_POOL = ['ALPHA','BETA','GAMMA','DELTA','EPSILON','ZETA'];
-const MOCK_CHAT_MSGS = [
-  'Boa sorte a todos!',
-  'Vamos nessa!',
-  'Prontos?',
-  'Alguém sabe jogar aqui? rsrs',
-];
 
 class MockServer {
   constructor() {
@@ -243,7 +237,9 @@ class MockServer {
     }
   }
 
-  startGame() {
+  // Nota: no modo offline o lobby grava o gameConfig direto no sessionStorage e navega;
+  // startGame() existe só para manter a mesma API do SocketClient.
+  startGame(slots) {
     if (!this._isHost) return;
     const room = this._loadRoom(this._roomCode);
     if (!room) return;
@@ -260,6 +256,7 @@ class MockServer {
       botDifficulty: room.botDifficulty || 2,
       roomCode: this._roomCode,
       players: room.players,
+      slots: slots || [],
     };
 
     this._emit('game_starting', { config });
