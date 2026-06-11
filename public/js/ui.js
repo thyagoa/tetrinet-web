@@ -16,6 +16,9 @@ const MY_PLAYER_ID   = cfg.playerId || null; // socket.id from lobby, used to id
 // ===== MULTIPLAYER SOCKET =====
 // remotePlayers: id → { id, name, board, alive, team }
 const remotePlayers = {};
+// Voz usa socket.ids novos da página de jogo; o resto do estado usa IDs do lobby.
+// voiceIdMap traduz: game socket.id → lobby id
+const voiceIdMap = {};
 let mpSocket = null;
 
 if (IS_MULTIPLAYER && socketClient) {
@@ -35,15 +38,23 @@ if (IS_MULTIPLAYER && socketClient) {
     // Init voice chat (playerId = novo socket.id nesta página)
     if (typeof voiceManager !== 'undefined' && socketClient) {
       voiceManager.init(playerId, socketClient, (sid, speaking) => {
-        const entry = cardMap[sid];
+        const entry = cardMap[voiceIdMap[sid] || sid];
         if (entry) entry.el.classList.toggle('speaking', speaking);
       }).then(ok => {
         if (!ok) return;
         const micBtn = document.getElementById('micBtn');
         if (micBtn) micBtn.classList.remove('hidden');
-        // Anuncia presença para peers na sala reconectarem
-        socketClient.sendVoiceHello(PLAYER_NAME);
+        // Anuncia presença para peers na sala reconectarem (com id do lobby p/ tradução)
+        socketClient.sendVoiceHello(PLAYER_NAME, MY_PLAYER_ID);
       });
+    }
+  });
+
+  // Registra a tradução game-socket → lobby id de cada peer de voz
+  socketClient.on('voice_hello', ({ fromPlayerId, lobbyId }) => {
+    if (fromPlayerId && lobbyId) {
+      voiceIdMap[fromPlayerId] = lobbyId;
+      refreshVoiceTeamFilter();
     }
   });
 
@@ -67,7 +78,15 @@ if (IS_MULTIPLAYER && socketClient) {
     // Quando o bombardeiro dispara, remove do inventário do Movedor (fonte de verdade)
     if (fromBomber && typeof player !== 'undefined' && player && player.alive) {
       const bIdx = player.inventory.indexOf(special);
-      if (bIdx !== -1) { player.inventory.splice(bIdx, 1); renderInventory(); }
+      if (bIdx !== -1) {
+        player.inventory.splice(bIdx, 1);
+        // Ajusta a seleção: índice removido invalida/desloca a posição selecionada
+        if (selectedSpecialIdx !== null) {
+          if (selectedSpecialIdx === bIdx) selectedSpecialIdx = null;
+          else if (selectedSpecialIdx > bIdx) selectedSpecialIdx--;
+        }
+        renderInventory();
+      }
     }
     // Translate targetId: if it's our socket.id (lobby OR game ID), the local player is the target
     const currentPlayerId = JSON.parse(sessionStorage.getItem('bricknet_lobby') || '{}').playerId || MY_PLAYER_ID;
@@ -323,6 +342,7 @@ function updateNextBombPanel() {
   if (!keyEl) return;
 
   const inv = player.inventory;
+  if (selectedSpecialIdx !== null && selectedSpecialIdx >= inv.length) selectedSpecialIdx = null;
   const idx = selectedSpecialIdx !== null ? selectedSpecialIdx : (inv.length > 0 ? 0 : null);
   const sp  = idx !== null ? inv[idx] : null;
 
@@ -704,6 +724,10 @@ function usePlayerSpecial() {
   const idx = selectedSpecialIdx !== null ? selectedSpecialIdx : 0;
   if (!player.inventory[idx]) return;
 
+  // Valida o alvo ANTES de consumir a bomba (alvo morto = bomba seria perdida)
+  const targetObj = allPlayers().find(p => p.id === selectedTarget);
+  if (!targetObj || !targetObj.alive) { logEvent(i18n.t('game.noTarget2')); return; }
+
   const special = player.inventory.splice(idx, 1)[0];
   selectedSpecialIdx = null;
   renderInventory();
@@ -736,6 +760,10 @@ bots.forEach(bot => {
     markBotDead(id);
     const b = bots.find(b=>b.id===id);
     logEvent(i18n.t('game.botEliminated', { name: b?.name||id }), 'attack');
+    // Host roda os bots — avisa os convidados que o bot morreu
+    if (IS_MULTIPLAYER && IS_HOST && socketClient) {
+      socketClient.sendPlayerDead(id);
+    }
     checkGameOver();
   };
   bot.onSpecialCaptured = (id, sp) => { updateBombCount(id); };
@@ -755,6 +783,12 @@ bots.forEach(bot => {
 function markBotDead(id) {
   const entry = cardMap[id];
   if (entry) entry.el.classList.add('dead');
+  // Se o alvo selecionado morreu, pula para o próximo alvo vivo (preferindo não-self)
+  if (selectedTarget === id) {
+    const alive = alivePlayers().filter(p => p.id !== id);
+    const next = alive.find(p => p.id !== 'player') || alive[0] || null;
+    selectedTarget = next ? next.id : null;
+  }
   selectTarget(selectedTarget);
 }
 
@@ -917,6 +951,22 @@ function showGameOver(winners) {
     if (_vm) narratorLog(_vm);
   }
   setTimeout(() => playerWon ? SFX.victory() : SFX.gameOver(), 300);
+}
+
+// ===== VOICE TEAM FILTER =====
+// Mapeia times tanto pelos IDs do lobby quanto pelos socket.ids de voz (via voiceIdMap),
+// pois os peers WebRTC usam o socket novo criado na página de jogo.
+function refreshVoiceTeamFilter() {
+  if (typeof voiceManager === 'undefined') return;
+  if (IS_SPECTATOR) return; // espectador ouve todos
+  if (!['2v2', '3v3', '2v2v2'].includes(GAME_MODE)) return;
+  const socketTeamMap = {};
+  allPlayers().forEach(p => { if (p.id) socketTeamMap[p.id] = p.team; });
+  Object.entries(voiceIdMap).forEach(([gameId, lobbyId]) => {
+    const pl = allPlayers().find(p => p.id === lobbyId);
+    if (pl) socketTeamMap[gameId] = pl.team;
+  });
+  voiceManager.setTeamFilter(player.team, socketTeamMap);
 }
 
 // ===== MULTIPLAYER BOARD SYNC =====
@@ -1230,11 +1280,7 @@ function startGame() {
   buildPlayersPanel();
 
   // Aplica filtro de voz por time (somente modos com times reais: 2v2, 3v3, 2v2v2)
-  if (typeof voiceManager !== 'undefined' && ['2v2', '3v3', '2v2v2'].includes(GAME_MODE)) {
-    const socketTeamMap = {};
-    allPlayers().forEach(p => { if (p.id) socketTeamMap[p.id] = p.team; });
-    voiceManager.setTeamFilter(player.team, socketTeamMap);
-  }
+  refreshVoiceTeamFilter();
 
   document.getElementById('gameOverOverlay').classList.add('hidden');
   document.getElementById('deadOverlay').classList.add('hidden');

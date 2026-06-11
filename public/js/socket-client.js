@@ -126,8 +126,8 @@ class SocketClient {
     this._socket.emit(event, { targetPlayerId, payload });
   }
 
-  sendVoiceHello(playerName) {
-    this._socket.emit('voice_hello', { playerName });
+  sendVoiceHello(playerName, lobbyId) {
+    this._socket.emit('voice_hello', { playerName, lobbyId });
   }
 
   get socket()   { return this._socket; }

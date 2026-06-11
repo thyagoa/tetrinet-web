@@ -246,9 +246,9 @@ io.on('connection', socket => {
     });
   });
 
-  socket.on('voice_hello', ({ playerName }) => {
+  socket.on('voice_hello', ({ playerName, lobbyId }) => {
     const code = socket.data.roomCode;
-    if (code) socket.to(code).emit('voice_hello', { fromPlayerId: socket.id, playerName });
+    if (code) socket.to(code).emit('voice_hello', { fromPlayerId: socket.id, playerName, lobbyId });
   });
 
   // ----- START GAME -----
