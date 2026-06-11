@@ -112,8 +112,9 @@ function keyDisplayName(key) {
 }
 
 // Check if a key string is forbidden (shouldn't be bound)
+// KeyM é reservada para o toggle de som no jogo
 function isForbiddenKey(key) {
-  return ['Escape', 'F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12'].includes(key);
+  return ['Escape', 'KeyM', 'F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12'].includes(key);
 }
 
 // Active keybinds (loaded once, shared globally)

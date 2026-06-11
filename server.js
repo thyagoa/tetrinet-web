@@ -385,6 +385,8 @@ io.on('connection', socket => {
       inventoryData: [],
       boards:        [],
       players:       room.players,
+      roomCode,
+      slotIdx,
     });
 
     const moverSocket = io.sockets.sockets.get(moverPlayer.id);

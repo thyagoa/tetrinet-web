@@ -770,7 +770,11 @@ bots.forEach(bot => {
   bot.onUseSpecial = (id, sp) => {
     const botObj = bots.find(b=>b.id===id);
     const enemies = allPlayers().filter(p => p.alive && p.team !== botObj.team);
-    if (enemies.length === 0) return;
+    if (enemies.length === 0) {
+      // Sem inimigos — devolve a bomba ao inventário do bot (já foi removida em useSpecial)
+      if (botObj.inventory.length < MAX_INVENTORY) botObj.inventory.push(sp);
+      return;
+    }
     const t = enemies[Math.floor(Math.random()*enemies.length)];
     applySpecial(id, t.id, sp);
     logEvent(i18n.t('game.botUsedBomb', { name: botObj.name, bomb: i18n.specialName(sp) }), 'attack');
@@ -1021,7 +1025,8 @@ document.addEventListener('keydown', e => {
   const action = getActionForKey(code);
 
   // M = toggle mute (always active, regardless of game state)
-  if (code === 'KeyM') {
+  // Se o usuário mapeou M para uma ação (bind antigo), a ação tem prioridade
+  if (code === 'KeyM' && !action) {
     SFX.setEnabled(!SFX.isEnabled());
     updateSfxButton();
     return;

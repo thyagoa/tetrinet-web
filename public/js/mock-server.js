@@ -275,6 +275,7 @@ class MockServer {
       const newHost = room.players.find(p => !p.isBot);
       if (newHost) {
         newHost.isHost = true;
+        room.host = newHost.id;
         this._emit('host_changed', { newHostId: newHost.id });
       }
     }

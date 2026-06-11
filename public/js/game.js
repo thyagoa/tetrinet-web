@@ -345,7 +345,8 @@ function checkTeamWinner(players, teams, mode) {
   }
   // Find alive teams
   const aliveTeams = new Set(players.filter(p=>p.alive).map(p=>teams[p.id]));
-  if (aliveTeams.size <= 1) {
+  if (aliveTeams.size === 0) return null; // todos mortos ao mesmo tempo → empate
+  if (aliveTeams.size === 1) {
     const winTeam = [...aliveTeams][0];
     return players.filter(p=>teams[p.id]===winTeam && p.alive);
   }

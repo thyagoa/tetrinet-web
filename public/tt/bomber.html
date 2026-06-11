@@ -661,9 +661,13 @@
       socket.on('disconnect',    () => setStatus('connecting', 'RECONECTANDO...'));
 
       // Bomber linked — initial state
-      socket.on('bomber_linked', ({ mover, inventoryData, boards, players }) => {
+      socket.on('bomber_linked', ({ mover, inventoryData, boards, players, roomCode, slotIdx }) => {
         moverId   = mover.id;
         moverName = mover.name;
+
+        // Preenche SALA/SLOT na tela de espera (visível em conexões/reconexões lentas)
+        if (roomCode) document.getElementById('waitingRoom').textContent = roomCode;
+        if (slotIdx !== undefined) document.getElementById('waitingSlot').textContent = String(slotIdx + 1);
         inventory = inventoryData || [];
         selectedInvIdx = inventory.length > 0 ? 0 : null;
 

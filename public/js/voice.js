@@ -133,12 +133,22 @@ class VoiceManager {
 
   async _onAnswer(fromId, answer) {
     const p = this.peers.get(fromId);
-    if (p) await p.pc.setRemoteDescription(new RTCSessionDescription(answer));
+    if (!p) return;
+    try {
+      await p.pc.setRemoteDescription(new RTCSessionDescription(answer));
+    } catch (e) {
+      console.warn('[Voice] _onAnswer falhou para', fromId, ':', e.message);
+    }
   }
 
   async _onIce(fromId, candidate) {
     const p = this.peers.get(fromId);
-    if (p) await p.pc.addIceCandidate(new RTCIceCandidate(candidate));
+    if (!p) return;
+    try {
+      await p.pc.addIceCandidate(new RTCIceCandidate(candidate));
+    } catch (e) {
+      console.warn('[Voice] _onIce falhou para', fromId, ':', e.message);
+    }
   }
 
   disconnectPeer(socketId) {
