@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BrickNet: Tag Team — Partida</title>
+  <title data-i18n="titles.ttGame">BrickNet: Tag Team — Partida</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css">
@@ -66,11 +66,11 @@
 
   <header class="game-header">
     <span class="game-logo">BRICK<span style="color:var(--accent2)">NET</span></span>
-    <span class="tt-badge">TAG TEAM</span>
+    <span class="tt-badge" data-i18n="tt.badge">TAG TEAM</span>
     <span class="game-mode-label" id="modeLabel">FREE FOR ALL</span>
     <span class="game-timer" id="gameTimer">00:00</span>
     <button class="sfx-toggle" id="sfxToggle" title="Som (M)">🔊</button>
-    <button class="mic-btn hidden" id="micBtn" title="Microfone">🎤</button>
+    <button class="mic-btn hidden" id="micBtn" title="Microfone" data-i18n-title="ui.micTitle">🎤</button>
   </header>
 
   <!-- Left HUD -->
@@ -116,10 +116,10 @@
 
     <!-- Bomber status (replaces bomb inventory) -->
     <div class="hud-section">
-      <div class="hud-label">🎯 BOMBARDEIRO</div>
+      <div class="hud-label" data-i18n="tt.bomberPanel">🎯 BOMBARDEIRO</div>
       <div class="bomber-panel">
         <div class="bomber-panel-status" id="bomberStatus">AGUARDANDO...</div>
-        <div class="bomber-panel-inv-label">INVENTÁRIO</div>
+        <div class="bomber-panel-inv-label" data-i18n="tt.inventory">INVENTÁRIO</div>
         <!-- Read-only mirror of player.inventory, updated via IS_TAG_TEAM hook -->
         <div class="bomber-inv-display" id="bomberInvDisplay"></div>
       </div>
@@ -193,6 +193,10 @@
   <script src="../js/ui.js"></script>
   <script>
     if (!sessionStorage.getItem('tt_unlocked')) { window.location.replace('../index.html'); }
+    {
+      const st = document.getElementById('bomberStatus');
+      if (st && !st.classList.contains('linked')) st.textContent = i18n.t('tt.waiting');
+    }
     // ===== TAG TEAM PATCHES (run after ui.js) =====
 
     // 1. Redirect lobby/menu buttons to tt/ pages
@@ -216,7 +220,7 @@
       if (!display) return;
       display.innerHTML = '';
       if (inv.length === 0) {
-        display.innerHTML = '<span style="font-family:var(--font-mono);font-size:10px;color:var(--text2)">vazio</span>';
+        display.innerHTML = '<span style="font-family:var(--font-mono);font-size:10px;color:var(--text2)">' + i18n.t('tt.empty') + '</span>';
       } else {
         inv.forEach(sp => {
           const el = document.createElement('span');
@@ -249,7 +253,7 @@
       });
       s.on('bomber_disconnected', () => {
         const el = document.getElementById('bomberStatus');
-        if (el) { el.textContent = 'AGUARDANDO...'; el.classList.remove('linked'); }
+        if (el) { el.textContent = i18n.t('tt.waiting'); el.classList.remove('linked'); }
       });
     })();
   </script>

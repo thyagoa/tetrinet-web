@@ -3,7 +3,7 @@
 
 // ===== READ CONFIG =====
 const cfg = JSON.parse(sessionStorage.getItem('gameConfig') || '{}');
-const PLAYER_NAME    = cfg.playerName || 'JOGADOR_1';
+const PLAYER_NAME    = cfg.playerName || i18n.t('ui.defaultName');
 const GAME_MODE      = cfg.mode || 'ffa';
 const BOT_COUNT      = Math.max(1, Math.min(5, cfg.botCount || 3));
 const BOT_DIFF       = cfg.botDifficulty || 2;
@@ -288,7 +288,7 @@ function buildPlayersPanel() {
 
     const stamp = document.createElement('div');
     stamp.className = 'target-stamp';
-    stamp.textContent = 'ALVO';
+    stamp.textContent = i18n.t('game.target');
 
     card.appendChild(header);
     card.appendChild(cv);
@@ -404,7 +404,7 @@ function renderInventory() {
       } else {
         slot.textContent = inv[i].toUpperCase();
       }
-      slot.title = SPECIAL_NAMES[inv[i]] || inv[i];
+      slot.title = i18n.specialName(inv[i]);
       if (i === selectedSpecialIdx) slot.classList.add('selected');
       slot.addEventListener('click', () => {
         selectedSpecialIdx = (selectedSpecialIdx === i) ? null : i;
@@ -543,7 +543,8 @@ function updateHUD() {
   document.getElementById('scoreDisplay').textContent = player.score.toLocaleString();
   document.getElementById('linesDisplay').textContent = player.lines;
   document.getElementById('levelDisplay').textContent = player.level;
-  document.getElementById('modeLabel').textContent = i18n.t(`game.${GAME_MODE}`) || GAME_MODE.toUpperCase();
+  document.getElementById('modeLabel').textContent =
+    i18n.t(GAME_MODE === 'ffa' ? 'game.freeForAll' : `game.${GAME_MODE}`);
 }
 
 // ===== PLAYER PIECE MANAGEMENT =====

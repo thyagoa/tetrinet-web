@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BrickNet</title>
+  <title data-i18n="titles.home">BrickNet</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
@@ -31,7 +31,7 @@
     <main class="entry-main">
       <div class="entry-name-wrap">
         <label class="entry-label" for="playerName" data-i18n="ui.yourName">SEU NOME</label>
-        <input type="text" id="playerName" maxlength="16" placeholder="JOGADOR_1" autocomplete="off" spellcheck="false">
+        <input type="text" id="playerName" maxlength="16" placeholder="JOGADOR_1" data-i18n-placeholder="ui.defaultName" autocomplete="off" spellcheck="false">
         <a href="tutorial.html" class="tutorial-link" data-i18n="ui.tutorial">TUTORIAL</a>
         <a href="settings.html" class="settings-link"><span data-i18n="ui.settings">CONFIGURAÇÕES</span></a>
       </div>
@@ -174,7 +174,7 @@
     });
 
     function getPlayerName() {
-      return (nameInput.value.trim() || 'JOGADOR_1').toUpperCase().slice(0,16);
+      return (nameInput.value.trim() || i18n.t('ui.defaultName')).toUpperCase().slice(0,16);
     }
 
     // ===== SERVER STATUS INDICATOR =====
@@ -199,10 +199,10 @@
 
       // Start locked
       setButtons(false);
-      setStatus('connecting', 'CONECTANDO AO SERVIDOR...');
+      setStatus('connecting', i18n.t('ui.serverConnecting'));
 
       sock.on('connect', () => {
-        setStatus('online', 'SERVIDOR ONLINE');
+        setStatus('online', i18n.t('ui.serverOnline'));
         setButtons(true);
         onlineTimer = setTimeout(() => {
           statusEl.classList.add('fade-out');
@@ -211,12 +211,12 @@
       });
 
       sock.on('connect_error', () => {
-        setStatus('retrying', 'AGUARDANDO SERVIDOR...');
+        setStatus('retrying', i18n.t('ui.serverWaiting'));
         setButtons(false);
       });
 
       sock.on('disconnect', () => {
-        setStatus('connecting', 'RECONECTANDO...');
+        setStatus('connecting', i18n.t('ui.serverReconnecting'));
         setButtons(false);
       });
     }
@@ -249,7 +249,7 @@
       window.location.href = 'lobby.html';
     });
 
-    server.on('error_msg', ({ message }) => showError(message));
+    server.on('error_msg', ({ message, code }) => showError(i18n.errorText(code, message)));
 
     document.getElementById('createBtn').addEventListener('click', () => {
       const name = getPlayerName();
@@ -288,7 +288,7 @@
 
       function triggerTagTeam() {
         const sub = document.querySelector('.logo-sub');
-        if (sub) sub.textContent = '\u25ba TAG TEAM UNLOCKED!';
+        if (sub) sub.textContent = i18n.t('ui.tagteamUnlocked');
         for (let i = 0; i < 7; i++) {
           const el = document.getElementById('lb' + i);
           if (el) el.classList.add('lb-flash');

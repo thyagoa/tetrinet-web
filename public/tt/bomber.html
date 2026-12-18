@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>BrickNet: Tag Team — Bombardeiro</title>
+  <title data-i18n="tt.shareTitle">BrickNet: Tag Team — Bombardeiro</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   <style>
@@ -330,9 +330,9 @@
   <header class="bomber-header">
     <div class="bomber-title">
       BRICK<span>NET</span>
-      <span class="tag">🎯 BOMBARDEIRO</span>
+      <span class="tag" data-i18n="bomber.tag">🎯 BOMBARDEIRO</span>
     </div>
-    <div class="bomber-status connecting" id="statusBadge">CONECTANDO...</div>
+    <div class="bomber-status connecting" id="statusBadge" data-i18n="bomber.connecting">CONECTANDO...</div>
   </header>
 
   <!-- WAITING SCREEN (shown until bomber_linked) -->
@@ -341,20 +341,20 @@
 
     <!-- Etapa 1: formulário de nome -->
     <div id="nameEntryForm">
-      <div class="waiting-title" style="margin-bottom:12px">BOMBARDEIRO</div>
-      <div class="waiting-sub" style="margin-bottom:16px">ESCOLHA SEU NOME</div>
+      <div class="waiting-title" style="margin-bottom:12px" data-i18n="bomber.title">BOMBARDEIRO</div>
+      <div class="waiting-sub" style="margin-bottom:16px" data-i18n="bomber.chooseName">ESCOLHA SEU NOME</div>
       <input type="text" id="bomberNameInput" class="bomber-name-input"
-             maxlength="12" placeholder="SEU NOME" autocomplete="off">
-      <button id="enterBomberBtn" class="bomber-enter-btn">ENTRAR</button>
+             maxlength="12" placeholder="SEU NOME" data-i18n-placeholder="ui.yourName" autocomplete="off">
+      <button id="enterBomberBtn" class="bomber-enter-btn" data-i18n="bomber.enter">ENTRAR</button>
     </div>
 
     <!-- Etapa 2: aguardando conexão (oculto até clicar ENTRAR) -->
     <div id="waitingMessage" style="display:none">
-      <div class="waiting-title">BOMBARDEIRO</div>
+      <div class="waiting-title" data-i18n="bomber.title">BOMBARDEIRO</div>
       <div class="waiting-sub" id="waitingText">
-        AGUARDANDO CONEXÃO<span class="waiting-dot">...</span><br><br>
-        SALA: <span id="waitingRoom">—</span><br>
-        SLOT: <span id="waitingSlot">—</span>
+        <span data-i18n="bomber.waitingConnection">AGUARDANDO CONEXÃO</span><span class="waiting-dot">...</span><br><br>
+        <span data-i18n="bomber.room">SALA:</span> <span id="waitingRoom">—</span><br>
+        <span data-i18n="bomber.slot">SLOT:</span> <span id="waitingSlot">—</span>
       </div>
     </div>
   </div>
@@ -375,15 +375,15 @@
 
       <!-- INVENTORY -->
       <div class="inventory-wrap">
-        <div class="section-label">INVENTÁRIO DE BOMBAS</div>
+        <div class="section-label" data-i18n="bomber.bombInventory">INVENTÁRIO DE BOMBAS</div>
         <div class="inventory-grid" id="inventoryGrid">
-          <div class="inv-empty">Sem bombas no inventário</div>
+          <div class="inv-empty" data-i18n="bomber.noBombs">Sem bombas no inventário</div>
         </div>
       </div>
 
       <!-- TARGETS -->
       <div class="targets-wrap">
-        <div class="section-label">ALVOS</div>
+        <div class="section-label" data-i18n="bomber.targets">ALVOS</div>
         <div class="targets-grid" id="targetsGrid"></div>
       </div>
 
@@ -398,11 +398,12 @@
         <div class="target-label" id="targetLabel">— SEM ALVO —</div>
         <button class="nav-btn" id="nextTargetBtn">►</button>
       </div>
-      <button class="fire-btn" id="fireBtn" disabled>🔥 DISPARAR</button>
+      <button class="fire-btn" id="fireBtn" disabled data-i18n="bomber.fire">🔥 DISPARAR</button>
     </div>
 
   </div>
 
+  <script src="../js/i18n.js"></script>
   <script src="../js/config.js"></script>
   <script src="../js/bomb-icons.js"></script>
   <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
@@ -419,7 +420,7 @@
 
     // Ao clicar ENTRAR: validar nome, conectar socket
     document.getElementById('enterBomberBtn').addEventListener('click', () => {
-      const name = _nameInput.value.trim() || 'BOMBARDEIRO';
+      const name = _nameInput.value.trim() || i18n.t('tt.bomberDefault');
       bomberNameChosen = name;
       localStorage.setItem('bricknet_player_name', name);
       document.getElementById('nameEntryForm').style.display  = 'none';
@@ -435,11 +436,8 @@
     const COLS = 12, ROWS = 22;
     const CELL_SIZE = 14; // smaller for mobile
 
-    const SPECIAL_NAMES = {
-      a:'Add Line',  c:'Clear Line', b:'Clear Specials',
-      r:'Random',    o:'Block Bomb', q:'Blockquake',
-      g:'Gravity',   s:'Switch',     n:'Nuke',
-    };
+    // Ordem das bombas no inventário; nomes vêm do i18n (specials.<k>.name)
+    const BOMB_KEYS = ['a', 'c', 'b', 'r', 'o', 'q', 'g', 's', 'n'];
     const BOMB_COLORS = {
       a:'#ff1744', c:'#00e676', b:'#40c4ff', r:'#ff9100',
       o:'#ff6d00', q:'#e040fb', g:'#64dd17', s:'#00e5ff', n:'#ffffff',
@@ -463,7 +461,7 @@
     let selectedTarget = null;
     let targets        = []; // [{ id, name, alive, grid, score }]
     let moverId        = null;
-    let moverName      = 'PARCEIRO';
+    let moverName      = i18n.t('bomber.partner');
 
     // ===== CANVAS =====
     const canvas = document.getElementById('partnerCanvas');
@@ -492,12 +490,13 @@
       grid.innerHTML = '';
 
       const counts = {};
-      Object.keys(SPECIAL_NAMES).forEach(k => { counts[k] = 0; });
+      BOMB_KEYS.forEach(k => { counts[k] = 0; });
       inventory.forEach(sp => { if (counts[sp] !== undefined) counts[sp]++; });
 
       const useIcons = typeof bombTheme !== 'undefined' && bombTheme === 'icons';
 
-      Object.entries(SPECIAL_NAMES).forEach(([key, name]) => {
+      BOMB_KEYS.forEach(key => {
+        const name   = i18n.specialName(key);
         const count  = counts[key];
         const active = count > 0;
         const sel    = active && selectedBombType === key;
@@ -592,7 +591,7 @@
     function updateTargetLabel() {
       const lbl = document.getElementById('targetLabel');
       const t = targets.find(t => t.id === selectedTarget);
-      lbl.textContent = t ? t.name.toUpperCase() : '— SEM ALVO —';
+      lbl.textContent = t ? t.name.toUpperCase() : i18n.t('bomber.noTarget');
     }
 
     function navigateTarget(dir) {
@@ -641,24 +640,29 @@
 
     function connect() {
       if (typeof SERVER_URL === 'undefined' || !SERVER_URL) {
-        setStatus('error', 'SEM SERVIDOR');
-        document.getElementById('waitingText').innerHTML =
-          'Este modo requer conexão<br>com o servidor online.';
+        setStatus('error', i18n.t('bomber.noServer'));
+        document.getElementById('waitingText').innerHTML = i18n.t('bomber.noServerText');
         return;
       }
 
       socket = io(SERVER_URL, { transports: ['websocket'] });
 
       socket.on('connect', () => {
-        setStatus('connecting', 'AGUARDANDO...');
+        setStatus('connecting', i18n.t('bomber.waiting'));
         socket.emit('bomber_join', {
           token:      BOMBER_TOKEN,
-          bomberName: bomberNameChosen || 'BOMBARDEIRO',
+          bomberName: bomberNameChosen || i18n.t('tt.bomberDefault'),
         });
       });
 
-      socket.on('connect_error', () => setStatus('error', 'ERRO DE CONEXÃO'));
-      socket.on('disconnect',    () => setStatus('connecting', 'RECONECTANDO...'));
+      socket.on('connect_error', () => setStatus('error', i18n.t('bomber.connectionError')));
+      socket.on('disconnect',    () => setStatus('connecting', i18n.t('bomber.reconnecting')));
+
+      // Erros do servidor (link inválido/expirado, sala/slot inexistente...)
+      socket.on('error_msg', ({ message, code } = {}) => {
+        setStatus('error', i18n.t('bomber.invalidLink'));
+        document.getElementById('waitingText').textContent = i18n.errorText(code, message);
+      });
 
       // Bomber linked — initial state
       socket.on('bomber_linked', ({ mover, inventoryData, boards, players, roomCode, slotIdx }) => {
@@ -674,7 +678,7 @@
         document.getElementById('partnerName').textContent = moverName;
         document.getElementById('waitingScreen').style.display = 'none';
         document.getElementById('mainContent').style.display  = 'block';
-        setStatus('linked', '● VINCULADO');
+        setStatus('linked', i18n.t('bomber.linked'));
 
         // Build targets from other players
         buildTargets(players, mover.id, boards);
@@ -721,7 +725,7 @@
               if (partner) partner.id = b.id;
             }
             drawBoard(b.grid);
-            document.getElementById('partnerScore').textContent = 'PONTOS: ' + (b.score || 0);
+            document.getElementById('partnerScore').textContent = i18n.t('bomber.points', { n: b.score || 0 });
           }
           const t = targets.find(t => t.id === b.id);
           if (t) { t.grid = b.grid; t.score = b.score; renderTargets(); }
@@ -742,7 +746,7 @@
 
       // Game ended
       socket.on('game_over', () => {
-        setStatus('connecting', 'JOGO ENCERRADO');
+        setStatus('connecting', i18n.t('bomber.gameEnded'));
         // Desabilitar todos os controles
         document.getElementById('fireBtn').disabled     = true;
         document.getElementById('prevTargetBtn').disabled = true;
@@ -788,12 +792,25 @@
     document.getElementById('fireBtn').addEventListener('click', fireBomb);
 
     // ===== INIT =====
+    // Textos estáticos já saem do pt-BR embutido; load() troca pelo idioma escolhido
+    function applyBomberTexts() {
+      i18n.applyToDOM();
+      if (!moverId) {
+        moverName = i18n.t('bomber.partner');
+        document.getElementById('partnerName').textContent = moverName;
+        document.getElementById('partnerScore').textContent = i18n.t('bomber.points', { n: 0 });
+      }
+      updateTargetLabel();
+      if (document.getElementById('mainContent').style.display !== 'none') renderInventory();
+    }
+    applyBomberTexts();
+    i18n.load().then(applyBomberTexts);
+
     if (!BOMBER_TOKEN || BOMBER_TOKEN.length < 8) {
-      setStatus('error', 'LINK INVÁLIDO');
+      setStatus('error', i18n.t('bomber.invalidLink'));
       document.getElementById('nameEntryForm').style.display  = 'none';
       document.getElementById('waitingMessage').style.display = 'block';
-      document.getElementById('waitingText').innerHTML =
-        'Link inválido.<br>Peça ao seu parceiro<br>um novo link.';
+      document.getElementById('waitingText').innerHTML = i18n.t('bomber.invalidLinkText');
     }
     // Conexão iniciada pelo clique no botão ENTRAR
   </script>
@@ -803,9 +820,9 @@
        style="display:none; align-items:center; justify-content:center;">
     <div class="go-box">
       <div class="go-icon">🏁</div>
-      <div class="go-title">JOGO ENCERRADO</div>
-      <div class="go-sub">Para jogar novamente,<br>peça um novo convite ao Movedor.</div>
-      <button class="go-close-btn" onclick="window.close()">FECHAR ABA</button>
+      <div class="go-title" data-i18n="bomber.gameEnded">JOGO ENCERRADO</div>
+      <div class="go-sub" data-i18n-html="bomber.gameEndedText">Para jogar novamente,<br>peça um novo convite ao Movedor.</div>
+      <button class="go-close-btn" onclick="window.close()" data-i18n="bomber.closeTab">FECHAR ABA</button>
     </div>
   </div>
 </body>

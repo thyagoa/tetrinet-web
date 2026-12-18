@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BrickNet: Tag Team — Lobby</title>
+  <title data-i18n="titles.ttLobby">BrickNet: Tag Team — Lobby</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css">
@@ -89,13 +89,13 @@
         <span class="logo-tag-sm">— <span class="tt-word-tag">TAG</span> <span class="tt-word-team">TEAM</span> —</span>
       </div>
       <div class="room-code-display">
-        <span class="rc-label">CÓDIGO DA SALA</span>
+        <span class="rc-label" data-i18n="ui.roomCode">CÓDIGO DA SALA</span>
         <span class="rc-code" id="roomCodeDisplay">——————</span>
-        <button class="rc-copy" id="copyCodeBtn">⧉ COPIAR</button>
-        <button class="rc-share" id="shareLinkBtn">🔗 LINK</button>
+        <button class="rc-copy" id="copyCodeBtn" data-i18n="ui.copy">⧉ COPIAR</button>
+        <button class="rc-share" id="shareLinkBtn" data-i18n="ui.copyLink">🔗 LINK</button>
       </div>
-      <button class="back-btn" id="backBtn">← SAIR</button>
-      <button class="mic-btn hidden" id="micBtn" title="Microfone">🎤</button>
+      <button class="back-btn" id="backBtn" data-i18n="ui.leave">← SAIR</button>
+      <button class="mic-btn hidden" id="micBtn" title="Microfone" data-i18n-title="ui.micTitle">🎤</button>
     </header>
 
     <main class="lobby-room-main">
@@ -106,7 +106,7 @@
         <!-- PLAYERS -->
         <section class="lob-panel">
           <div class="lob-panel-header">
-            <span class="panel-title" style="margin:0;border:none;padding:0">JOGADORES</span>
+            <span class="panel-title" style="margin:0;border:none;padding:0" data-i18n="lobby.players">JOGADORES</span>
             <span class="players-count" id="playersCount">0 / 6</span>
           </div>
           <div class="players-list" id="playersList"></div>
@@ -114,22 +114,22 @@
           <!-- ADD BOT (host only) -->
           <div class="add-bot-wrap" id="addBotWrap">
             <div class="bot-diff-inline">
-              <span class="bot-diff-label">Dificuldade:</span>
+              <span class="bot-diff-label" data-i18n="lobby.botDifficulty">Dificuldade:</span>
               <div class="diff-btns diff-btns-sm" id="botDiffBtns">
-                <button class="diff-btn" data-diff="1">FÁCIL</button>
-                <button class="diff-btn active" data-diff="2">MÉDIO</button>
-                <button class="diff-btn" data-diff="3">DIFÍCIL</button>
+                <button class="diff-btn" data-diff="1" data-i18n="index.easy">FÁCIL</button>
+                <button class="diff-btn active" data-diff="2" data-i18n="index.medium">MÉDIO</button>
+                <button class="diff-btn" data-diff="3" data-i18n="index.hard">DIFÍCIL</button>
               </div>
             </div>
-            <button class="add-bot-btn" id="addBotBtn">+ ADICIONAR BOT</button>
+            <button class="add-bot-btn" id="addBotBtn" data-i18n="lobby.addBot">+ ADICIONAR BOT</button>
           </div>
         </section>
 
         <!-- CONFIG (host only) -->
         <section class="lob-panel" id="configPanel">
-          <div class="panel-title" style="margin-bottom:14px">CONFIGURAÇÕES</div>
+          <div class="panel-title" style="margin-bottom:14px" data-i18n="lobby.config">CONFIGURAÇÕES</div>
           <div class="field-group" style="margin-bottom:0">
-            <label style="font-size:9px">MODO DE JOGO</label>
+            <label style="font-size:9px" data-i18n="lobby.gameMode">MODO DE JOGO</label>
             <div class="mode-grid mode-grid-sm" id="configModeGrid">
               <button class="mode-btn active" data-mode="ffa"><span class="mode-name" style="font-size:7px">FREE FOR ALL</span></button>
               <button class="mode-btn" data-mode="1v1"><span class="mode-name" style="font-size:7px">1v1</span></button>
@@ -139,12 +139,12 @@
         </section>
 
         <!-- START (host only) -->
-        <button class="start-btn" id="startBtn" style="display:none">▶ INICIAR PARTIDA</button>
+        <button class="start-btn" id="startBtn" style="display:none" data-i18n="lobby.startGame">▶ INICIAR PARTIDA</button>
 
         <!-- WAITING (non-host) -->
         <div class="waiting-msg" id="waitingMsg" style="display:none">
           <span class="waiting-dot"></span>
-          <span>Aguardando o host iniciar...</span>
+          <span data-i18n="lobby.waitingHost">Aguardando o host iniciar...</span>
         </div>
       </div>
 
@@ -153,17 +153,17 @@
 
         <!-- SLOTS / TEAMS -->
         <section class="lob-panel lob-slots-panel">
-          <div class="panel-title" style="margin-bottom:12px">ESCOLHA SEU LUGAR</div>
+          <div class="panel-title" style="margin-bottom:12px" data-i18n="lobby.chooseSlot">ESCOLHA SEU LUGAR</div>
           <div class="slots-grid" id="slotsGrid"></div>
-          <div class="slots-hint">Clique num slot vazio para ocupá-lo. Quem não escolher será alocado automaticamente.</div>
+          <div class="slots-hint" data-i18n="lobby.slotHint">Clique num slot vazio para ocupá-lo. Quem não escolher será alocado automaticamente.</div>
         </section>
 
         <!-- CHAT -->
         <section class="lob-panel lob-chat-panel">
-          <div class="panel-title" style="margin-bottom:12px">CHAT DA SALA</div>
+          <div class="panel-title" style="margin-bottom:12px" data-i18n="lobby.chat">CHAT DA SALA</div>
           <div class="chat-messages" id="chatMessages"></div>
           <div class="chat-input-wrap">
-            <input type="text" id="chatInput" maxlength="120" placeholder="Digite uma mensagem..." autocomplete="off" spellcheck="false">
+            <input type="text" id="chatInput" maxlength="120" placeholder="Digite uma mensagem..." data-i18n-placeholder="lobby.chatPlaceholder" autocomplete="off" spellcheck="false">
             <button class="chat-send-btn" id="chatSendBtn">➤</button>
           </div>
         </section>
@@ -178,18 +178,18 @@
   <div class="overlay hidden" id="bomberInviteModal">
     <div class="bim-box">
       <div class="bim-header">
-        <span class="bim-title">CONVIDAR BOMBARDEIRO</span>
+        <span class="bim-title" data-i18n="tt.inviteBomber">CONVIDAR BOMBARDEIRO</span>
         <button class="bim-close-btn" id="bimCloseBtn">✕</button>
       </div>
       <div class="bim-subtitle" id="bimSubtitle"></div>
       <div class="bim-qr-wrap">
         <div id="bimQrCode"></div>
       </div>
-      <p class="bim-hint">Escaneie com o celular</p>
+      <p class="bim-hint" data-i18n="tt.scanWithPhone">Escaneie com o celular</p>
       <div class="bim-actions">
-        <button class="overlay-btn bim-share-btn hidden" id="bimShareBtn">COMPARTILHAR</button>
-        <button class="overlay-btn secondary" id="bimCopyBtn">COPIAR LINK</button>
-        <button class="overlay-btn secondary" id="bimCloseBtn2">FECHAR</button>
+        <button class="overlay-btn bim-share-btn hidden" id="bimShareBtn" data-i18n="ui.share">COMPARTILHAR</button>
+        <button class="overlay-btn secondary" id="bimCopyBtn" data-i18n="ui.copyLinkFull">COPIAR LINK</button>
+        <button class="overlay-btn secondary" id="bimCloseBtn2" data-i18n="ui.close">FECHAR</button>
       </div>
     </div>
   </div>
@@ -222,8 +222,8 @@
     // ===== SLOT STRUCTURE (Tag Team: FFA/1v1/2v2 only) =====
     const MODE_SLOTS = {
       ffa:   { total:6, teams:[ {label:'',color:'#7c4dff',size:6} ] },
-      '1v1': { total:2, teams:[ {label:'TIME A',color:'#2979ff',size:1}, {label:'TIME B',color:'#ff1744',size:1} ] },
-      '2v2': { total:4, teams:[ {label:'TIME A',color:'#2979ff',size:2}, {label:'TIME B',color:'#ff1744',size:2} ] },
+      '1v1': { total:2, teams:[ {label:'teams.teamA',color:'#2979ff',size:1}, {label:'teams.teamB',color:'#ff1744',size:1} ] },
+      '2v2': { total:4, teams:[ {label:'teams.teamA',color:'#2979ff',size:2}, {label:'teams.teamB',color:'#ff1744',size:2} ] },
     };
 
     const LOBBY_SIZE = 6;
@@ -249,9 +249,9 @@
     async function openBomberInviteModal(slotIdx, playerName) {
       // Abrir modal com loading enquanto aguarda token do servidor
       document.getElementById('bimSubtitle').textContent =
-        playerName.toUpperCase() + '  —  SLOT ' + (slotIdx + 1);
+        i18n.t('tt.inviteSubtitle', { name: playerName.toUpperCase(), n: slotIdx + 1 });
       document.getElementById('bimQrCode').innerHTML =
-        '<div class="bim-loading">GERANDO LINK...</div>';
+        '<div class="bim-loading">' + i18n.t('tt.generatingLink') + '</div>';
       document.getElementById('bimShareBtn').classList.add('hidden');
       document.getElementById('bomberInviteModal').classList.remove('hidden');
 
@@ -286,12 +286,12 @@
     });
     document.getElementById('bimCopyBtn').addEventListener('click', () => {
       navigator.clipboard.writeText(_bimUrl)
-        .then(() => showToast('Link do bombardeiro copiado!'));
+        .then(() => showToast(i18n.t('tt.bomberLinkCopied')));
     });
     document.getElementById('bimShareBtn').addEventListener('click', () => {
       navigator.share?.({
-        title: 'BrickNet: Tag Team — Bombardeiro',
-        text: 'Entre como Bombardeiro nesta partida!',
+        title: i18n.t('tt.shareTitle'),
+        text: i18n.t('tt.shareText'),
         url: _bimUrl,
       }).catch(() => {});
     });
@@ -333,7 +333,7 @@
         slot.innerHTML = `
           <span class="slot-icon">${icon}</span>
           <span class="slot-name">${escapeHTML(occupant.playerName)}</span>
-          ${isMe ? `<span class="slot-you">VOCÊ</span>` : ''}
+          ${isMe ? `<span class="slot-you">${i18n.t('lobby.youTag')}</span>` : ''}
         `;
 
         // Bomber invite — só para slots de jogo com jogador real
@@ -341,12 +341,12 @@
           if (isLinked) {
             const linked = document.createElement('span');
             linked.className = 'slot-bomber-linked';
-            linked.textContent = '🎯 ' + (bomberLinks[idx]?.name || 'BOMBARDEIRO') + ' ✓';
+            linked.textContent = '🎯 ' + (bomberLinks[idx]?.name || i18n.t('tt.bomberDefault')) + ' ✓';
             slot.appendChild(linked);
           } else {
             const inviteBtn = document.createElement('button');
             inviteBtn.className = 'slot-bomber-btn';
-            inviteBtn.textContent = '🎯 CONVIDAR BOMBARDEIRO';
+            inviteBtn.textContent = i18n.t('tt.inviteBomberBtn');
             inviteBtn.addEventListener('click', e => {
               e.stopPropagation();
               openBomberInviteModal(idx, occupant.playerName);
@@ -358,7 +358,7 @@
       } else {
         slot.innerHTML = `
           <span class="slot-icon">+</span>
-          <span class="slot-name slot-empty-text">SLOT VAZIO</span>
+          <span class="slot-name slot-empty-text">${i18n.t('lobby.emptySlot')}</span>
         `;
         if (mySlot === -1) {
           slot.classList.add('slot-clickable');
@@ -368,7 +368,7 @@
 
       if (isMe) {
         slot.style.cursor = 'pointer';
-        slot.title = 'Clique para sair do slot';
+        slot.title = i18n.t('lobby.leaveSlotTip');
         slot.addEventListener('click', () => vacateSlot(idx));
       }
 
@@ -391,7 +391,7 @@
         if (!isFfa) {
           const label = document.createElement('div');
           label.className = 'slots-team-label';
-          label.textContent = team.label;
+          label.textContent = i18n.t(team.label); // label = chave i18n (teams.teamX)
           label.style.color = team.color;
           label.style.borderColor = team.color + '44';
           teamWrap.appendChild(label);
@@ -417,7 +417,7 @@
 
         const specLabel = document.createElement('div');
         specLabel.className = 'slots-team-label slots-spectator-label';
-        specLabel.textContent = 'ESPECTADORES';
+        specLabel.textContent = i18n.t('lobby.spectators');
         specWrap.appendChild(specLabel);
 
         const specSlots = document.createElement('div');
@@ -526,7 +526,7 @@
 
         const name = document.createElement('span');
         name.className = 'player-name';
-        name.textContent = p.name + (isMe ? ' (você)' : '') + (p.isHost ? ' [HOST]' : '');
+        name.textContent = p.name + (isMe ? ' ' + i18n.t('lobby.you') : '') + (p.isHost ? ' ' + i18n.t('lobby.host') : '');
 
         left.appendChild(icon);
         left.appendChild(name);
@@ -549,7 +549,7 @@
       for (let i = count; i < maxP; i++) {
         const row = document.createElement('div');
         row.className = 'player-row player-row-empty';
-        row.innerHTML = `<span class="player-icon">○</span><span class="player-name" style="opacity:0.3">Aguardando jogador...</span>`;
+        row.innerHTML = `<span class="player-icon">○</span><span class="player-name" style="opacity:0.3">${i18n.t('lobby.waitingPlayer')}</span>`;
         list.appendChild(row);
       }
     }
@@ -609,12 +609,12 @@
     document.getElementById('roomCodeDisplay').textContent = code;
 
     document.getElementById('copyCodeBtn').addEventListener('click', () => {
-      navigator.clipboard.writeText(code).then(() => showToast('Código copiado!'));
+      navigator.clipboard.writeText(code).then(() => showToast(i18n.t('ui.codeCopied')));
     });
 
     document.getElementById('shareLinkBtn').addEventListener('click', () => {
       const base = window.location.href.replace('lobby.html','index.html').split('?')[0];
-      navigator.clipboard.writeText(base + '?sala=' + code).then(() => showToast('Link copiado!'));
+      navigator.clipboard.writeText(base + '?sala=' + code).then(() => showToast(i18n.t('ui.linkCopied')));
     });
 
     document.getElementById('backBtn').addEventListener('click', () => {
@@ -660,12 +660,12 @@
         const hadBots = currentRoom ? currentRoom.players.some(p => p.isBot) : false;
         if (currentRoom && hadBots) {
           currentRoom.players = currentRoom.players.filter(p => !p.isBot);
-          addSystemMsg('Bots removidos ao trocar de modo.');
+          addSystemMsg(i18n.t('lobby.botsRemovedOnModeChange'));
         }
 
         initSlots(selectedMode);
         renderSlots();
-        addSystemMsg('Modo alterado para ' + selectedMode.toUpperCase());
+        addSystemMsg(i18n.t('lobby.modeChanged', { mode: selectedMode.toUpperCase() }));
         server.updateRoomConfig({ mode: selectedMode, botDifficulty: selectedDiff, clearBots: hadBots });
       });
     });
@@ -677,7 +677,7 @@
     document.getElementById('addBotBtn').addEventListener('click', () => {
       const gameTotal = gameSlotCount(selectedMode);
       if (slots.slice(0, gameTotal).every(Boolean)) {
-        addSystemMsg('⚠ Slots de jogo cheios — sem espaço para bot.');
+        addSystemMsg('⚠ ' + i18n.t('lobby.noGameSlotsForBot'));
         return;
       }
       server.addBot({ difficulty: selectedDiff });
@@ -725,7 +725,7 @@
       if (player.isBot) assignBotToFirstEmpty(player);
       renderPlayers(currentRoom);
       renderSlots();
-      addSystemMsg((player.isBot ? makeBotIconSVG(player.difficulty, 14)+' ' : '') + player.name + ' entrou na sala.');
+      addSystemMsg((player.isBot ? makeBotIconSVG(player.difficulty, 14)+' ' : '') + i18n.t('lobby.playerJoined', { name: escapeHTML(player.name) }));
     });
 
     server.on('player_left', ({ playerId }) => {
@@ -736,17 +736,17 @@
       removeBotFromSlots(playerId);
       renderPlayers(currentRoom);
       renderSlots();
-      if (leaving) addSystemMsg(leaving.name + ' saiu da sala.');
+      if (leaving) addSystemMsg(i18n.t('lobby.playerLeft', { name: escapeHTML(leaving.name) }));
     });
 
     server.on('chat_message', entry => addChatMessage(entry));
-    server.on('error_msg', ({ message }) => addSystemMsg('⚠ ' + message));
+    server.on('error_msg', ({ message, code }) => addSystemMsg('⚠ ' + escapeHTML(i18n.errorText(code, message))));
 
     // Fecha modal QR e mostra nome do bombardeiro no slot ao conectar
     socketClient.socket.on('bomber_linked_ack', ({ bomberName, slotIdx } = {}) => {
       closeBomberInviteModal();
       if (slotIdx !== undefined) {
-        bomberLinks[slotIdx] = { name: bomberName || 'BOMBARDEIRO' };
+        bomberLinks[slotIdx] = { name: bomberName || i18n.t('tt.bomberDefault') };
         renderSlots();
       }
     });
@@ -784,7 +784,7 @@
           document.querySelectorAll('#configModeGrid .mode-btn').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.mode === selectedMode);
           });
-          addSystemMsg('Você entrou na sala ' + code + ' como ' + playerName + '.');
+          addSystemMsg(i18n.t('lobby.youJoined', { code, name: escapeHTML(playerName) }));
 
           const existingPeerIds = room.players
             .filter(p => !p.isBot && p.id !== socketClient.playerId)
@@ -806,7 +806,7 @@
       // Mock mode
       const room = server._safeRoom(code);
       if (!room) {
-        addSystemMsg('⚠ Sala não encontrada.');
+        addSystemMsg('⚠ ' + i18n.t('lobby.roomNotFound'));
         setTimeout(() => window.location.href = 'index.html', 2000);
         return;
       }
@@ -823,7 +823,7 @@
         sessionStorage.removeItem('bricknet_lobby_msg');
         addSystemMsg(winnerMsg);
       } else {
-        addSystemMsg('Você entrou na sala ' + code + ' como ' + playerName + '.');
+        addSystemMsg(i18n.t('lobby.youJoined', { code, name: escapeHTML(playerName) }));
       }
 
       document.querySelectorAll('#configModeGrid .mode-btn').forEach(btn => {

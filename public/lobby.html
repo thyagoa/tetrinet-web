@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BrickNet — Lobby</title>
+  <title data-i18n="titles.lobby">BrickNet — Lobby</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
@@ -22,7 +22,7 @@
         <button class="rc-share" id="shareLinkBtn" data-i18n="ui.copyLink">🔗 LINK</button>
       </div>
       <button class="back-btn" id="backBtn" data-i18n="ui.leave">← SAIR</button>
-      <button class="mic-btn hidden" id="micBtn" title="Microfone">🎤</button>
+      <button class="mic-btn hidden" id="micBtn" title="Microfone" data-i18n-title="ui.micTitle">🎤</button>
     </header>
 
     <main class="lobby-room-main">
@@ -136,10 +136,10 @@
     // ===== SLOT STRUCTURE PER MODE =====
     const MODE_SLOTS = {
       ffa:   { total:6, teams:[ {label:'',color:'#7c4dff',size:6} ] },
-      '1v1': { total:2, teams:[ {label:'TIME A',color:'#2979ff',size:1}, {label:'TIME B',color:'#ff1744',size:1} ] },
-      '2v2': { total:4, teams:[ {label:'TIME A',color:'#2979ff',size:2}, {label:'TIME B',color:'#ff1744',size:2} ] },
-      '3v3': { total:6, teams:[ {label:'TIME A',color:'#2979ff',size:3}, {label:'TIME B',color:'#ff1744',size:3} ] },
-      '2v2v2':{ total:6, teams:[ {label:'TIME A',color:'#2979ff',size:2}, {label:'TIME B',color:'#ff1744',size:2}, {label:'TIME C',color:'#00e676',size:2} ] },
+      '1v1': { total:2, teams:[ {label:'teams.teamA',color:'#2979ff',size:1}, {label:'teams.teamB',color:'#ff1744',size:1} ] },
+      '2v2': { total:4, teams:[ {label:'teams.teamA',color:'#2979ff',size:2}, {label:'teams.teamB',color:'#ff1744',size:2} ] },
+      '3v3': { total:6, teams:[ {label:'teams.teamA',color:'#2979ff',size:3}, {label:'teams.teamB',color:'#ff1744',size:3} ] },
+      '2v2v2':{ total:6, teams:[ {label:'teams.teamA',color:'#2979ff',size:2}, {label:'teams.teamB',color:'#ff1744',size:2}, {label:'teams.teamC',color:'#00e676',size:2} ] },
     };
 
     const LOBBY_SIZE = 6;
@@ -202,7 +202,7 @@
 
       if (isMe) {
         slot.style.cursor = 'pointer';
-        slot.title = 'Clique para sair do slot';
+        slot.title = i18n.t('lobby.leaveSlotTip');
         slot.addEventListener('click', () => vacateSlot(idx));
       }
 
@@ -225,7 +225,7 @@
         if (!isFfa) {
           const label = document.createElement('div');
           label.className = 'slots-team-label';
-          label.textContent = team.label;
+          label.textContent = i18n.t(team.label); // label = chave i18n (teams.teamX)
           label.style.color = team.color;
           label.style.borderColor = team.color + '44';
           teamWrap.appendChild(label);
@@ -251,7 +251,7 @@
 
         const specLabel = document.createElement('div');
         specLabel.className = 'slots-team-label slots-spectator-label';
-        specLabel.textContent = 'ESPECTADORES';
+        specLabel.textContent = i18n.t('lobby.spectators');
         specWrap.appendChild(specLabel);
 
         const specSlots = document.createElement('div');
@@ -365,7 +365,7 @@
 
         const name = document.createElement('span');
         name.className = 'player-name';
-        name.textContent = p.name + (isMe ? ' (você)' : '') + (p.isHost ? ' [HOST]' : '');
+        name.textContent = p.name + (isMe ? ' ' + i18n.t('lobby.you') : '') + (p.isHost ? ' ' + i18n.t('lobby.host') : '');
 
         left.appendChild(icon);
         left.appendChild(name);
@@ -599,7 +599,7 @@
     });
 
     server.on('chat_message', entry => addChatMessage(entry));
-    server.on('error_msg', ({ message }) => addSystemMsg('⚠ ' + message));
+    server.on('error_msg', ({ message, code }) => addSystemMsg('⚠ ' + escapeHTML(i18n.errorText(code, message))));
 
     server.on('game_starting', ({ config }) => {
       voiceManager.destroy();
