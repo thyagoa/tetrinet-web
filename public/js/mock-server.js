@@ -98,15 +98,15 @@ class MockServer {
     const room = this._loadRoom(code);
 
     if (!room) {
-      this._emit('error_msg', { message: 'Sala não encontrada. Verifique o código.' });
+      this._emit('error_msg', { code: 'roomNotFound', message: 'Sala não encontrada. Verifique o código.' });
       return;
     }
     if (room.started) {
-      this._emit('error_msg', { message: 'Esta partida já começou.' });
+      this._emit('error_msg', { code: 'alreadyStarted', message: 'Esta partida já começou.' });
       return;
     }
     if (room.players.filter(p => !p.isBot).length >= this._maxPlayers(room.mode)) {
-      this._emit('error_msg', { message: 'Sala cheia.' });
+      this._emit('error_msg', { code: 'roomFull', message: 'Sala cheia.' });
       return;
     }
 
@@ -143,7 +143,7 @@ class MockServer {
 
     const maxP = this._maxPlayers(room.mode);
     if (room.players.length >= maxP) {
-      this._emit('error_msg', { message: 'Sala cheia. Não é possível adicionar mais bots.' });
+      this._emit('error_msg', { code: 'roomFullBots', message: 'Sala cheia. Não é possível adicionar mais bots.' });
       return;
     }
 

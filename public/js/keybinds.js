@@ -15,18 +15,7 @@ const KEYBIND_DEFAULTS = {
   discardBomb: 'ControlLeft',
 };
 
-const KEYBIND_LABELS = {
-  moveLeft:    'Mover Esquerda',
-  moveRight:   'Mover Direita',
-  rotate:      'Rotacionar',
-  softDrop:    'Queda Rápida',
-  hardDrop:    'Drop Instantâneo',
-  targetSelf:  'Alvo: EU',
-  targetPrev:  'Alvo: Anterior',
-  targetNext:  'Alvo: Próximo',
-  useBomb:     'Usar Bomba',
-  discardBomb: 'Descartar Bomba',
-};
+// Rótulos das ações ficam no i18n (controls.<ação>)
 
 const KEYBIND_STORAGE_KEY = 'bricknet_keybinds';
 
@@ -78,34 +67,24 @@ function resetKeybinds() {
   return { ...KEYBIND_DEFAULTS };
 }
 
-// Pretty-print a key (e.code format) for display
+// Pretty-print a key (e.code format) for display.
+// Nomes traduzíveis ficam no i18n (keys.<e.code>); sem i18n, mostra o próprio código.
 function keyDisplayName(key) {
-  const names = {
-    'Space':        'ESPAÇO',
-    'ArrowLeft':    '← ESQ',
-    'ArrowRight':   '→ DIR',
-    'ArrowUp':      '↑ CIMA',
-    'ArrowDown':    '↓ BAIXO',
-    'ShiftLeft':    'SHIFT ESQ',
-    'ShiftRight':   'SHIFT DIR',
-    'ControlLeft':  'CTRL ESQ',
-    'ControlRight': 'CTRL DIR',
-    'AltLeft':      'ALT ESQ',
-    'AltRight':     'ALT DIR',
-    'Enter':        'ENTER',
-    'Backspace':    'BACKSPACE',
-    'Escape':       'ESC',
-    'Tab':          'TAB',
-    // Legacy e.key values (fallback for any stored old-format)
-    ' ':            'ESPAÇO',
-  };
-  if (names[key]) return names[key];
+  if (key === ' ') key = 'Space'; // legado: valor antigo de e.key
+  const hasI18n = typeof i18n !== 'undefined';
+  if (hasI18n && /^[A-Za-z]+$/.test(key)) {
+    const val = i18n.t(`keys.${key}`);
+    if (val !== key) return val;
+  }
   // Handle 'KeyX' → 'X'
   if (/^Key[A-Z]$/.test(key)) return key.slice(3);
   // Handle 'DigitN' → 'N'
   if (/^Digit\d$/.test(key)) return key.slice(5);
   // Handle 'Numpad...'
-  if (key.startsWith('Numpad')) return 'NUM ' + key.slice(6);
+  if (key.startsWith('Numpad')) {
+    const k = key.slice(6);
+    return hasI18n ? i18n.t('keys.numpad', { k }) : 'NUM ' + k;
+  }
   // Handle 'F1'–'F12'
   if (/^F\d{1,2}$/.test(key)) return key;
   return key.toUpperCase();

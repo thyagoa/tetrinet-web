@@ -134,15 +134,15 @@ io.on('connection', socket => {
     const room = rooms[code];
 
     if (!room) {
-      socket.emit('error_msg', { message: 'Sala não encontrada. Verifique o código.' });
+      socket.emit('error_msg', { code: 'roomNotFound', message: 'Sala não encontrada. Verifique o código.' });
       return;
     }
     if (room.started) {
-      socket.emit('error_msg', { message: 'Esta partida já começou.' });
+      socket.emit('error_msg', { code: 'alreadyStarted', message: 'Esta partida já começou.' });
       return;
     }
     if (room.players.filter(p => !p.isBot).length >= maxPlayers(room.mode)) {
-      socket.emit('error_msg', { message: 'Sala cheia.' });
+      socket.emit('error_msg', { code: 'roomFull', message: 'Sala cheia.' });
       return;
     }
 
@@ -163,16 +163,16 @@ io.on('connection', socket => {
     const code = socket.data.roomCode || clientCode;
     const room = rooms[code];
     if (!room) {
-      socket.emit('error_msg', { message: 'Sala não encontrada. Recarregue a página.' });
+      socket.emit('error_msg', { code: 'roomNotFoundReload', message: 'Sala não encontrada. Recarregue a página.' });
       return;
     }
     if (room.host !== socket.id) {
-      socket.emit('error_msg', { message: 'Apenas o host pode adicionar bots.' });
+      socket.emit('error_msg', { code: 'onlyHostBots', message: 'Apenas o host pode adicionar bots.' });
       return;
     }
 
     if (room.players.length >= maxPlayers(room.mode)) {
-      socket.emit('error_msg', { message: 'Sala cheia.' });
+      socket.emit('error_msg', { code: 'roomFull', message: 'Sala cheia.' });
       return;
     }
 
@@ -340,9 +340,9 @@ io.on('connection', socket => {
   socket.on('generate_bomber_token', ({ slotIdx }) => {
     const code = socket.data.roomCode;
     const room = rooms[code];
-    if (!room) { socket.emit('error_msg', { message: 'Sala não encontrada.' }); return; }
+    if (!room) { socket.emit('error_msg', { code: 'roomGone', message: 'Sala não encontrada.' }); return; }
     const slot = (room.slots || [])[slotIdx];
-    if (!slot) { socket.emit('error_msg', { message: 'Slot inválido.' }); return; }
+    if (!slot) { socket.emit('error_msg', { code: 'invalidSlot', message: 'Slot inválido.' }); return; }
 
     const token = Math.random().toString(36).substr(2, 8)
                 + Math.random().toString(36).substr(2, 8);
@@ -354,22 +354,22 @@ io.on('connection', socket => {
   socket.on('bomber_join', ({ token, bomberName }) => {
     bomberName = sanitizeName(bomberName, 12) || 'BOMBARDEIRO';
     const entry = bomberTokens[token];
-    if (!entry) { socket.emit('error_msg', { message: 'Link inválido ou expirado.' }); return; }
+    if (!entry) { socket.emit('error_msg', { code: 'linkInvalid', message: 'Link inválido ou expirado.' }); return; }
     if (entry.expires < Date.now()) {
       delete bomberTokens[token];
-      socket.emit('error_msg', { message: 'Link expirado. Peça um novo convite.' }); return;
+      socket.emit('error_msg', { code: 'linkExpired', message: 'Link expirado. Peça um novo convite.' }); return;
     }
     const { roomCode, slotIdx } = entry;
     delete bomberTokens[token]; // uso único
 
     const room = rooms[roomCode];
-    if (!room) { socket.emit('error_msg', { message: 'Sala não encontrada.' }); return; }
+    if (!room) { socket.emit('error_msg', { code: 'roomGone', message: 'Sala não encontrada.' }); return; }
 
     const slot = (room.slots || [])[slotIdx];
-    if (!slot) { socket.emit('error_msg', { message: 'Slot inválido.' }); return; }
+    if (!slot) { socket.emit('error_msg', { code: 'invalidSlot', message: 'Slot inválido.' }); return; }
 
     const moverPlayer = room.players.find(p => p.id === slot.playerId && !slot.isBot);
-    if (!moverPlayer) { socket.emit('error_msg', { message: 'Movedor não encontrado.' }); return; }
+    if (!moverPlayer) { socket.emit('error_msg', { code: 'moverNotFound', message: 'Movedor não encontrado.' }); return; }
 
     bomberLinks[moverPlayer.id] = socket.id;
     moverOfBomber[socket.id]    = moverPlayer.id;
@@ -474,7 +474,7 @@ io.on('connection', socket => {
     code = (code || '').toUpperCase();
     const room = rooms[code];
     if (!room) {
-      socket.emit('error_msg', { message: 'Sala não encontrada.' });
+      socket.emit('error_msg', { code: 'roomGone', message: 'Sala não encontrada.' });
       return;
     }
 
@@ -492,7 +492,7 @@ io.on('connection', socket => {
     } else {
       // Player was removed (race condition) — re-add
       if (room.started) {
-        socket.emit('error_msg', { message: 'A partida já começou.' });
+        socket.emit('error_msg', { code: 'alreadyStarted', message: 'A partida já começou.' });
         return;
       }
       player = { id: socket.id, name: playerName, isHost: false, isBot: false, alive: true };
