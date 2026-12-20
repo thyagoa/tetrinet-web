@@ -150,14 +150,22 @@ input[type="range"]::-webkit-slider-thumb {
 }
 
 /* ===== GAME PAGE ===== */
+/* Larguras dos HUDs — diminuem em telas estreitas (tablet em pé, notebook pequeno).
+   O render.js mede as larguras reais, então basta mudar aqui. */
+:root { --hud-l-w: 180px; --hud-r-w: 240px; }
+@media (max-width: 1100px) { :root { --hud-l-w: 150px; --hud-r-w: 200px; } }
+@media (max-width: 860px)  { :root { --hud-l-w: 124px; --hud-r-w: 168px; } }
+
 .game-page {
   position: relative;
-  width: 100vw; height: 100vh; display: grid;
-  grid-template-columns: 180px var(--field-col-w, 1fr) 240px;
+  /* 100dvh = altura VISÍVEL (desconta a barra do navegador em tablet/celular);
+     100vh fica como reserva para navegadores antigos */
+  width: 100%; height: 100vh; height: 100dvh; display: grid;
+  grid-template-columns: var(--hud-l-w) var(--field-col-w, 1fr) var(--hud-r-w);
   justify-content: center;
   grid-template-rows: 48px 1fr;
   grid-template-areas:
-    "hud-left  header   hud-right"
+    "header    header   header"
     "hud-left  field    hud-right";
   gap: 0; overflow: hidden;
 }
@@ -166,7 +174,10 @@ input[type="range"]::-webkit-slider-thumb {
 .game-header {
   grid-area: header; background: var(--bg2); border-bottom: 1px solid var(--border);
   display: flex; align-items: center; justify-content: space-between; padding: 0 16px;
+  gap: 8px; min-width: 0; overflow: hidden; white-space: nowrap;
 }
+@media (max-width: 1100px) { .game-header { padding: 0 12px; } }
+@media (max-width: 640px) { .game-logo { display: none; } }
 .game-logo { font-family: var(--font-pixel); font-size: 14px; color: var(--accent); }
 .game-mode-label { font-family: var(--font-pixel); font-size: 9px; color: var(--text2); letter-spacing: 2px; }
 .game-timer { font-family: var(--font-pixel); font-size: 13px; color: var(--warn); }
@@ -174,7 +185,9 @@ input[type="range"]::-webkit-slider-thumb {
 /* MAIN FIELD AREA */
 .field-area {
   grid-area: field; display: flex; align-items: flex-start; justify-content: center;
-  background: var(--bg); position: relative; overflow: auto;
+  background: var(--bg); position: relative;
+  /* O campo é dimensionado para caber (render.js → fit()); nunca rola */
+  overflow: hidden; min-height: 0;
   padding: 12px;
 }
 
@@ -195,7 +208,7 @@ input[type="range"]::-webkit-slider-thumb {
   display: flex; align-items: center; gap: 8px;
   background: var(--bg2); border: 1px solid var(--border);
   border-radius: 4px; padding: 6px 12px;
-  width: 100%; min-height: 32px;
+  width: 100%; min-height: 32px; min-width: 0; overflow: hidden;
 }
 .nb-label {
   font-family: var(--font-pixel); font-size: 7px; color: var(--text2);
@@ -208,13 +221,14 @@ input[type="range"]::-webkit-slider-thumb {
   animation: slotPulse 0.8s ease-in-out infinite;
 }
 .nb-key.empty { color: var(--text2); border-color: var(--border); animation: none; }
-.nb-name { font-family: var(--font-pixel); font-size: 9px; color: var(--text); flex-shrink: 0; }
+.nb-name { font-family: var(--font-pixel); font-size: 9px; color: var(--text); flex-shrink: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nb-name.empty { color: var(--text2); }
 .nb-target {
   font-size: 9px; color: var(--text2); margin-left: auto;
   font-family: var(--font-mono); white-space: nowrap; overflow: hidden;
-  text-overflow: ellipsis; max-width: 160px;
+  text-overflow: ellipsis; max-width: 160px; min-width: 0; flex-shrink: 1;
 }
+@media (max-width: 1100px) { .next-bomb-panel { padding: 6px 8px; gap: 6px; } }
 
 /* HUD PANELS */
 .hud-left { grid-area: hud-left; background: var(--bg2); border-right: 1px solid var(--border); padding: 16px 12px; display: flex; flex-direction: column; gap: 16px; align-items: flex-end; text-align: right; }
@@ -227,7 +241,13 @@ input[type="range"]::-webkit-slider-thumb {
 .hud-value.level { color: var(--warn); }
 
 /* NEXT PIECE */
-#nextCanvas { display: block; margin: 0 auto; }
+#nextCanvas { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+.hud-left, .hud-right { min-height: 0; overflow: hidden; }
+@media (max-width: 860px) {
+  .hud-left { padding: 12px 8px; gap: 12px; }
+  .hud-right { padding: 10px 6px; }
+  .players-panel { grid-template-columns: 1fr; }
+}
 
 /* SPECIALS INVENTORY */
 .specials-inventory { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -428,6 +448,7 @@ input[type="range"]::-webkit-slider-thumb {
 .event-entry {
   font-size: 9px; color: var(--text2); background: rgba(0,0,0,0.6);
   padding: 3px 6px; border-radius: 2px; border-left: 2px solid var(--border);
+  overflow-wrap: anywhere;
   animation: fadeEntry 0.2s ease;
 }
 .event-entry.attack { border-left-color: var(--danger); color: var(--danger); }

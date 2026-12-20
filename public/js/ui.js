@@ -227,6 +227,14 @@ const TEAM_COLORS = GAME_MODE === 'ffa'
 const mainCanvas   = document.getElementById('gameCanvas');
 const nextCanvas   = document.getElementById('nextCanvas');
 const renderer     = new Renderer(mainCanvas, nextCanvas);
+// Canvas redimensionado (girou a tela etc.): redesenha na hora, mesmo com o loop parado
+renderer.onResize = () => {
+  try {
+    if (player && player.board) {
+      renderer.drawMain(player.board, player.alive ? player.currentPiece : null, null, performance.now());
+    }
+  } catch (e) { /* player ainda não inicializado */ }
+};
 
 // ===== PLAYERS PANEL (mini boards + target selection) =====
 const playersPanel = document.getElementById('playersPanel');

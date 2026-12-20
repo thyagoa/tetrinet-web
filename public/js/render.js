@@ -61,20 +61,12 @@ class Renderer {
     this.shakeMagnitude = 0;
     this.miniFlashes = {};        // id -> { color, alpha }
 
-    // Calculate cell size to fit available space
-    // Desconta: header(48) + padding top(12) + gap(8) + bomb panel(44) + padding bottom(12)
-    const availH = window.innerHeight - 124;
-    const availW = window.innerWidth - 180 - 240 - 24;
-    const cellByH = Math.floor(availH / ROWS);
-    const cellByW = Math.floor(availW / COLS);
-    this.cell = Math.max(16, Math.min(CELL, cellByH, cellByW));
-
-    // Inform CSS of exact field column width so the layout centers correctly
-    document.documentElement.style.setProperty('--field-col-w', (COLS * this.cell + 24) + 'px');
-
-    // Setup main canvas
-    this.main.width  = COLS * this.cell;
-    this.main.height = ROWS * this.cell;
+    // Tamanho da célula: medido do espaço real e refeito quando a tela muda
+    // (girar o tablet, barra do navegador aparecer/sumir, redimensionar a janela)
+    this.cell = 0;
+    this.onResize = null;   // ui.js pode registrar um redesenho
+    this.fit();
+    this._bindResize();
 
     // Setup next canvas — always uses base CELL size
     this.next.width  = 6 * CELL;
@@ -82,6 +74,75 @@ class Renderer {
 
     this.miniCanvases = {};   // id -> canvas
     this.lastEffectTime = performance.now();
+  }
+
+  // ===== DIMENSIONAMENTO RESPONSIVO =====
+  // Calcula a maior célula (até MAX_CELL) que faz o campo caber inteiro na área visível,
+  // medindo o layout real em vez de usar números fixos. Retorna true se mudou.
+  fit() {
+    const vv     = window.visualViewport;
+    const page   = document.body;
+    const header = document.querySelector('.game-header');
+    const area   = this.main.closest('.field-area');
+    const inner  = this.main.parentElement;
+    const hudL   = document.querySelector('.hud-left');
+    const hudR   = document.querySelector('.hud-right');
+    const px     = v => parseFloat(v) || 0;
+
+    const viewW = vv ? vv.width : window.innerWidth;
+    const pageH = page.clientHeight || (vv ? vv.height : window.innerHeight);
+
+    const areaCS = area ? getComputedStyle(area) : null;
+    const padV = areaCS ? px(areaCS.paddingTop) + px(areaCS.paddingBottom) : 24;
+    const padH = areaCS ? px(areaCS.paddingLeft) + px(areaCS.paddingRight) : 24;
+    const gap  = inner ? px(getComputedStyle(inner).rowGap) : 8;
+
+    // Elementos abaixo do canvas (painel da próxima bomba, registro de eventos).
+    // O registro cresce com as mensagens: reserva a altura máxima dele.
+    let below = 0;
+    if (inner) for (const el of inner.children) {
+      if (el === this.main) continue;
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none') continue;
+      const maxH = px(cs.maxHeight);
+      below += Math.max(el.offsetHeight, maxH) + px(cs.marginTop) + px(cs.marginBottom) + gap;
+    }
+
+    const cs     = getComputedStyle(this.main);
+    const border = px(cs.borderTopWidth) + px(cs.borderBottomWidth);
+    const borderW = px(cs.borderLeftWidth) + px(cs.borderRightWidth);
+
+    const availH = pageH - (header ? header.offsetHeight : 0) - padV - below - border;
+    const availW = viewW - (hudL ? hudL.offsetWidth : 0) - (hudR ? hudR.offsetWidth : 0) - padH - borderW;
+
+    const MAX_CELL = 40; // teto: em tablet/monitor grande o campo cresce até aqui
+    const cell = Math.max(8, Math.min(MAX_CELL, Math.floor(availH / ROWS), Math.floor(availW / COLS)));
+    if (cell === this.cell) return false;
+
+    this.cell = cell;
+    // Coluna do campo = canvas + borda + padding (centraliza a grade sem sobrar/faltar)
+    document.documentElement.style.setProperty('--field-col-w', (COLS * cell + borderW + padH) + 'px');
+    this.main.width  = COLS * cell;
+    this.main.height = ROWS * cell;
+    // Painel de bomba e registro acompanham a largura do canvas (não alargam a coluna)
+    if (inner) inner.style.width = (COLS * cell + borderW) + 'px';
+    return true;
+  }
+
+  _bindResize() {
+    let raf = 0;
+    const schedule = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        if (this.fit() && typeof this.onResize === 'function') this.onResize();
+      });
+    };
+    window.addEventListener('resize', schedule);
+    window.addEventListener('orientationchange', schedule);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', schedule);
+    if (window.ResizeObserver) new ResizeObserver(schedule).observe(document.body);
+    // Fontes carregadas mudam a altura do cabeçalho/painéis
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
   }
 
   registerMiniCanvas(id, canvas) {
